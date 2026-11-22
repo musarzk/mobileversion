@@ -1,4 +1,4 @@
-import './global.css';
+// import './global.css';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import InvestmentPlanScreen from './app/investor/investment-plan';
 import CreatePortfolioScreen from './app/investor/create-portfolio';
 import { LoadingSpinner } from './components/ui/LoadingSpinner';
 import { COLORS } from './constants/theme';
+import GlobalErrorModal from './components/common/GlobalErrorModal';
 
 const Stack = createNativeStackNavigator();
 
@@ -82,6 +83,7 @@ export default function App() {
       <AuthProvider>
         <StatusBar style="dark" />
         <AppNavigator />
+        <GlobalErrorModal />
       </AuthProvider>
     </SafeAreaProvider>
   );

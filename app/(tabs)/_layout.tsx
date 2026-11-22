@@ -24,16 +24,17 @@ const Tab = createBottomTabNavigator();
 // Dummy component for tabs that handle their own navigation via listeners
 const PlaceholderComponent = () => null;
 
-// Custom TabIcon component with active border effect
+// Custom TabIcon component with active background effect
 const TabIcon = ({ name, color, focused }: { name: any; color: string; focused: boolean }) => {
   return (
     <View style={{
       alignItems: 'center',
       justifyContent: 'center',
-      borderBottomWidth: focused ? 3 : 0,
-      borderBottomColor: COLORS.primary,
-      paddingBottom: 5,
-      width: 50,
+      backgroundColor: focused ? `${COLORS.primary}20` : 'transparent',
+      borderRadius: 12,
+      paddingVertical: 4,
+      paddingHorizontal: 12,
+      minWidth: 48,
     }}>
       <Ionicons name={name} size={24} color={color} />
     </View>

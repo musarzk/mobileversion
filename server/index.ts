@@ -2,11 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
-import authRoutes from './routes/auth';
-import propertyRoutes from './routes/properties';
-import userRoutes from './routes/users';
-
-import investorRoutes from './routes/investor-properties';
+import authRoutes from './routes/auth.js';
+import propertyRoutes from './routes/properties.js';
+import userRoutes from './routes/users.js';
+import investorRoutes from './routes/investor-properties.js';
+import bookingRoutes from './routes/bookings.js';
 
 // Load environment variables using absolute path
 dotenv.config({ path: path.resolve(__dirname, '.env') });
@@ -21,7 +21,7 @@ app.use(express.json());
 app.get('/', (req, res) => {
   res.send(`
     <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #f9fafb; color: #111827;">
-      <h1 style="color: #0066cc;">🚀 Dwellas Mobile API</h1>
+      <h1 style="color: #0066cc;">🚀 Realconnect Mobile API</h1>
       <p>Server is running successfully in production!</p>
       <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <strong>Endpoints:</strong>
@@ -39,6 +39,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/investor-properties', investorRoutes);
+app.use('/api/bookings', bookingRoutes);
 
 // Basic health check
 app.get('/health', (req, res) => {

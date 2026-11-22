@@ -9,7 +9,7 @@ import {
   Alert,
   StyleSheet,
 } from 'react-native';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';  
 import { useNavigation } from '@react-navigation/native';
 import { COLORS } from '../../constants/theme';
 import AuthHeader from '../../components/auth/AuthHeader';

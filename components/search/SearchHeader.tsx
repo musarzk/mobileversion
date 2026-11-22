@@ -22,7 +22,7 @@ const SearchHeader = ({
   showHomeButton = false
 }: Props) => {
   const navigation = useNavigation();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<any>(null);
 
   const handleClear = () => {
     if (onClearSearch) {

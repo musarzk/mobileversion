@@ -9,9 +9,9 @@ import {
   useWindowDimensions, // Import hook
   FlatList,
   ScrollView,
-  StatusBar,
   Platform,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -60,7 +60,7 @@ const ImageGalleryModal: React.FC<ImageGalleryModalProps> = ({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <StatusBar style="light" />
 
         {/* Close Button */}
         <SafeAreaView style={styles.header}>

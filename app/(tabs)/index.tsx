@@ -59,7 +59,7 @@ export default function HomeScreen() {
         <View style={{ flex: 1 }}>
           {/* Sticky Header Section */}
           <View style={styles.headerContainer}>
-            <HomeHeader greeting={`Welcome, ${user?.name || 'Friend'}`} />
+            <HomeHeader greeting={`Hi!, ${user?.name?.split(' ')[0] || 'Friend'}`} />
 
             <SearchHeader
               searchQuery={searchQuery}
@@ -140,14 +140,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     paddingBottom: 10,
     zIndex: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-    // Slight shadow for separation
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 4,
   },
   loadingContainer: {
     flex: 1,

@@ -28,14 +28,14 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
   },
   greetingContainer: {
     justifyContent: 'center',
   },
   greetingLabel: {
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
     color: COLORS.text,
   },

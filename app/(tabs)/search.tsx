@@ -106,13 +106,6 @@ export default function SearchScreen() {
           if (!loading && hasMore) loadMore();
         }}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          loading && hasMore ? (
-            <View style={styles.footer}>
-              <ActivityIndicator size="small" color={COLORS.primary} />
-            </View>
-          ) : null
-        }
         ListEmptyComponent={
           <EmptySearch
             loading={loading}

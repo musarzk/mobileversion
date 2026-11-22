@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: dwellas-mobile-api
+    name: realconnect-mobile-api
     runtime: node
     plan: free
     buildCommand: npm install && npm run server:build

@@ -1,22 +1,17 @@
 {
   "expo": {
-    "name": "Dwellas Mobile",
-    "slug": "dwellas-mobile",
+    "name": "Realconnect",
+    "slug": "realconnect-mobile",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
-      "bundleIdentifier": "com.dwellas.mobile",
+      "bundleIdentifier": "com.realconnect-mobile",
       "supportsTablet": true
     },
     "android": {
-      "package": "com.dwellas.mobile",
+      "package": "com.realconnect.mobile",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -26,13 +21,24 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "cli": {
-      "appVersionSource": "local"
-    },
     "extra": {
       "eas": {
-        "projectId": "297b7a7c-8afd-4c8c-92cb-2f85cd2fa21a"
+        "projectId": "6a15886e-6b81-4840-9ad9-9edd35bef74e"
       }
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ]
   }
 }

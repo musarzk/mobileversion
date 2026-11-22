@@ -1,21 +1,24 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import * as Device from 'expo-device';
+import { showError } from '../utils/errorHandler';
 
 // Configure this based on your environment
 // Uses environment variables for flexibility
 const getApiUrl = () => {
-  // Check for explicit environment variable first
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+  if (!apiUrl) {
+    console.warn('Warning: EXPO_PUBLIC_API_URL environment variable is missing. Check your .env or eas.json.');
+    return '';
   }
 
-  // Development: Local server
-  // Default to localhost for development
-  return 'http://192.168.100.2:5000/api';
+  return apiUrl;
 };
 
-export const API_BASE_URL = getApiUrl();
+const rawApiUrl = getApiUrl();
+export const API_BASE_URL = rawApiUrl.endsWith('/') ? rawApiUrl : `${rawApiUrl}/`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -64,6 +67,15 @@ api.interceptors.response.use(
       // Token expired or invalid - clear storage
       await SecureStore.deleteItemAsync('authToken');
       await SecureStore.deleteItemAsync('user');
+    } else if (error.response?.status >= 500) {
+      showError('The server encountered an issue. Please try again later.', 'Server Error');
+    } else if (error.request && !error.response) {
+      // The request was made but no response was received (Network error)
+      showError('Unable to connect to the server. Please check your internet connection and try again.', 'Network Error');
+    } else if (error.response?.data?.message) {
+      showError(error.response.data.message, 'Oops!');
+    } else {
+      showError('An unexpected error occurred. Please try again.', 'Error');
     }
     return Promise.reject(error);
   }

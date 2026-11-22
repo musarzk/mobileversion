@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# temp and debug
+*.bak
+typescript-errors.txt
+eas-archive-inspect/
+shims/

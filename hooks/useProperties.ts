@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import axios from 'axios';
 import api from '../services/api';
 import { Property } from '../types';
 
@@ -29,9 +30,19 @@ export const useProperties = (options: UsePropertiesOptions = {}): UseProperties
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
+    
+    // Use ref to keep track of the current request's abort controller
+    const abortControllerRef = useRef<AbortController | null>(null);
 
     const fetchProperties = useCallback(async (pageNum: number, reset: boolean = false) => {
-        if (loading) return;
+        // Cancel any existing request
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+        }
+
+        // Create a new AbortController for this request
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
 
         setLoading(true);
         setError(null);
@@ -51,12 +62,18 @@ export const useProperties = (options: UsePropertiesOptions = {}): UseProperties
             if (options.location) params.location = options.location;
             if (options.category) params.category = options.category;
 
-            const response = await api.get('/properties', { params });
+            const response = await api.get('/properties', { 
+                params, 
+                signal: controller.signal,
+                timeout: 15000 // 15 seconds timeout
+            });
+
             if (response.data.success) {
                 const newProperties = response.data.properties || [];
 
                 if (reset) {
                     setProperties(newProperties);
+                    setPage(1);
                 } else {
                     setProperties(prev => [...prev, ...newProperties]);
                 }
@@ -64,23 +81,32 @@ export const useProperties = (options: UsePropertiesOptions = {}): UseProperties
                 setHasMore(newProperties.length === (options.limit || 10));
             } else {
                 setError(response.data.message || 'Failed to fetch properties');
-                alert('Error: ' + (response.data.message || 'Failed to fetch properties'));
             }
         } catch (err: any) {
+            if (axios.isCancel(err) || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
+                return;
+            }
             console.error('❌ Failed to fetch properties:', err.message);
-            console.error('❌ Error response:', err.response?.data);
             setError(err.response?.data?.message || err.message || 'Failed to fetch properties');
-            alert('Network/API Error: ' + (err.response?.data?.message || err.message || 'Failed to fetch properties'));
         } finally {
-            setLoading(false);
+            // Only stop loading if this was the last request started
+            if (abortControllerRef.current === controller) {
+                setLoading(false);
+            }
         }
-    }, [options, loading]);
+    }, [options]);
 
     useEffect(() => {
         setPage(1);
         setProperties([]);
         setHasMore(true);
         fetchProperties(1, true);
+
+        return () => {
+            if (abortControllerRef.current) {
+                abortControllerRef.current.abort();
+            }
+        };
     }, [
         options.listingType,
         options.propertyType,

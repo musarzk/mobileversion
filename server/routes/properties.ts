@@ -11,57 +11,82 @@ const upload = multer({ storage: multer.memoryStorage() });
 // Get Properties (with filtering and pagination)
 router.get('/', async (req, res) => {
   try {
-    const { page = 1, limit = 10, listingType, propertyType, minPrice, maxPrice, location } = req.query;
+    const { page = 1, limit = 10, listingType, propertyType, minPrice, maxPrice, location, category, beds, baths } = req.query;
     console.log('🔍 DEBUG: Server received query params:', JSON.stringify(req.query, null, 2));
 
     const properties = await getCollection('properties');
 
-    // Start with status filter
+    // Start with status filter - Support both approved and active
     const query: any = {
-      status: { $in: ['approved', 'active'] }
+      status: { $in: ['active', 'approved'] }
     };
 
     // We will build an array of conditions to AND together
     const andConditions: any[] = [];
 
-    // 1. Listing Type
+    // 1. Listing Type - Case-insensitive regex for reliability
     if (listingType) {
-      andConditions.push({ listingType: { $regex: listingType as string, $options: 'i' } });
+      andConditions.push({ listingType: { $regex: `^${listingType}$`, $options: 'i' } });
     }
 
-    // 2. Property Type (check 'type' OR 'propertyType')
-    if (propertyType) {
+    // 2. Property Type / Category
+    const typeValue = (propertyType || category) as string;
+    if (typeValue && typeValue !== 'All') {
       andConditions.push({
         $or: [
-          { propertyType: { $regex: propertyType as string, $options: 'i' } },
-          { type: { $regex: propertyType as string, $options: 'i' } }
+          { propertyType: { $regex: typeValue, $options: 'i' } },
+          { type: { $regex: typeValue, $options: 'i' } }
         ]
       });
     }
 
-    // 3. Location
+    // 3. Location & Address Search
     if (location) {
-      andConditions.push({ location: { $regex: location as string, $options: 'i' } });
+      andConditions.push({
+        $or: [
+          { location: { $regex: location as string, $options: 'i' } },
+          { address: { $regex: location as string, $options: 'i' } },
+          { title: { $regex: location as string, $options: 'i' } }
+        ]
+      });
     }
 
     // 4. Price
     if (minPrice || maxPrice) {
       const priceQuery: any = {};
-      if (minPrice) priceQuery.$gte = parseInt(minPrice as string);
-      if (maxPrice) priceQuery.$lte = parseInt(maxPrice as string);
-      query.price = priceQuery;
+      const min = parseInt(minPrice as string);
+      const max = parseInt(maxPrice as string);
+      if (!isNaN(min)) priceQuery.$gte = min;
+      if (!isNaN(max)) priceQuery.$lte = max;
+      if (Object.keys(priceQuery).length > 0) {
+        andConditions.push({ price: priceQuery });
+      }
     }
 
-    // 5. Beds (Schema: 'beds')
-    if (req.query.beds) {
-      const val = parseInt(req.query.beds as string);
-      andConditions.push({ beds: { $gte: val } });
+    // 5. Beds (Schema can be 'beds' or 'bedrooms')
+    if (beds) {
+      const val = parseInt(beds as string);
+      if (!isNaN(val)) {
+        andConditions.push({
+          $or: [
+            { beds: { $gte: val } },
+            { bedrooms: { $gte: val } }
+          ]
+        });
+      }
     }
 
-    // 6. Baths (Schema: 'baths')
-    if (req.query.baths) {
-      const val = parseInt(req.query.baths as string);
-      andConditions.push({ baths: { $gte: val } });
+    // 6. Baths (Schema can be 'baths' or 'bathrooms')
+    if (baths) {
+      const val = parseInt(baths as string);
+      if (!isNaN(val)) {
+        andConditions.push({
+          $or: [
+            { baths: { $gte: val } },
+            { bathrooms: { $gte: val } }
+          ]
+        });
+      }
     }
 
     // Combine all conditions
@@ -72,12 +97,25 @@ router.get('/', async (req, res) => {
     console.log('🔍 DEBUG: Final MongoDB Query:', JSON.stringify(query, null, 2));
 
     const skip = (Number(page) - 1) * Number(limit);
+    
+    // Optimization: Use projection to skip large fields not needed for the listing cards
     const results = await properties.find(query)
+      .project({
+        description: 0,
+        amenities: 0,
+        contact: 0,
+        agent: 0,
+        views: 0,
+        favorites: 0
+      })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(Number(limit))
       .toArray();
 
+    // Set cache control for 5 minutes
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    
     res.json({
       success: true,
       properties: results,
