@@ -72,5 +72,6 @@
     "ts-node-dev": "^2.0.0",
     "tsx": "^4.23.15"
   },
-  "private": true
+  "private": true,
+  "packageManager": "npm@11.12.0"
 }

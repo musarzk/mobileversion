@@ -1,6 +1,6 @@
 
 {
-  "extends": "expo/tsconfig.base.json",
+   "extends": "expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
     "noEmit": true,
@@ -10,7 +10,9 @@
     "forceConsistentCasingInFileNames": true,
     "module": "preserve",
     "moduleResolution": "bundler",
-    "customConditions": ["react-native"]
+    "customConditions": [
+      "react-native"
+    ]
   },
   "include": [
     "app/**/*.ts",
