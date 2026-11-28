@@ -22,7 +22,6 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName.includes('intersectionobserver/IntersectionObserver')) {
     return {
       filePath: path.resolve(__dirname, 'stubs/IntersectionObserver.js'),
-      type: 'sourceFile',
     };
   }
   return context.resolveRequest(context, moduleName, platform);
